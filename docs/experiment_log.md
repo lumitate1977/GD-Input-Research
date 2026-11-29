@@ -94,3 +94,14 @@ Chronological record of research and experiments.
 - Changed the source to include `initguid.h` immediately before `usbiodef.h`, defining the GUID in the program's translation unit.
 - Removed `usbiodef.lib` from the batch link command; `setupapi.lib` remains.
 - Build/runtime validation is pending. Both the source and batch file must be replaced locally before rebuilding.
+
+
+## 2026-11-29 — USB Inspector v2 first report and speed-label bug
+- User successfully built and ran USB Inspector v2; it examined two hubs and identified both research devices.
+- First report showed mouse and keyboard as Low Speed (1.5 Mbps). Mouse interrupt endpoints reported max packet sizes 8 bytes and bInterval values 1, 2, and 4. Keyboard interrupt endpoints reported max packet sizes 64 bytes and bInterval 1 for both interfaces.
+- The keyboard's 64-byte interrupt endpoints are inconsistent with USB Low-Speed limits (8-byte maximum for low-speed interrupt endpoints). This prompted source review rather than accepting the printed speed.
+- Found an off-by-one mapping bug in `speedName()`: Windows SDK `USB_DEVICE_SPEED` enum values are zero-based (0 Low, 1 Full, 2 High, 3 SuperSpeed, 4 SuperSpeedPlus), but the source treated them as one-based.
+- Corrected the speed labels and added the raw numeric speed value to the report. Source commit: `b826af3cc0c37a1cdd6bd893e097c46e64799609`.
+- Likely interpretation of the first report: displayed Low corresponds to raw value 1, which should be Full Speed (12 Mbps). This remains provisional because the old report omitted the raw value; rerun the corrected program to confirm.
+- For Full-Speed interrupt endpoints, descriptor bInterval values 1, 2, and 4 correspond to nominal 1 ms, 2 ms, and 4 ms frame intervals. These are descriptor intervals, not measured report timing or jitter.
+- Next: user downloads the corrected `usb_inspector_v2.cpp`, rebuilds/runs, and shares the new report. Then compare the raw speed values and endpoint descriptors.
