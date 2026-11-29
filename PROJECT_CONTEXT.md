@@ -130,3 +130,19 @@ A first measurement-only Windows utility has been added at `tools/input_monitor/
 3. Keep each raw CSV and record the USB port, Windows build, and test conditions.
 4. Review interval distributions before testing alternative ports or controlled system load.
 5. Only after host-side baselines are repeatable, investigate an independent physical-switch reference or legitimate device-side telemetry.
+
+
+## Keyboard measurement update (2026-11-28)
+The user plays Geometry Dash primarily with **Up Arrow**, uses **F** and **N** for spam, and uses **W** for 2-player mode. The first compiled monitor was mouse-only, so the initial three saved trials measured mouse clicks and are not representative of the user's primary GD inputs. One additional mouse trial was not saved.
+
+The Raw Input monitor source has now been updated to observe both keyboard and mouse:
+- Records keyboard key-down and key-up events, including Up Arrow, F, N, W, Space, and other keys by virtual-key code.
+- Continues to record mouse buttons and wheel events.
+- Reports press-to-press intervals separately for each control.
+- Reports key hold durations (host-observed key-down to key-up) separately for each key.
+- Ignores repeated key-down messages while a key is already held so OS key-repeat does not inflate physical press counts.
+- CSV schema is now `event_index,qpc_elapsed_ms,event,control,device_index,wheel_delta`.
+- The source has been updated in GitHub, but the user's locally compiled executable is still the earlier mouse-only build. The user must download the updated source and recompile before keyboard trials.
+- QPC values remain application-handling timestamps, not physical switch-transition or Geometry Dash handling timestamps.
+
+Next steps: user should replace the local `input_monitor.cpp` with the updated repository version, recompile using the existing MSVC command, then run separate saved trials for Up Arrow, F, and N. Test W separately when measuring 2-player input. Save each run under a distinct CSV filename to avoid overwriting.
