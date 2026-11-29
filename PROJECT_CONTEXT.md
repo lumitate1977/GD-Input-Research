@@ -282,3 +282,28 @@ Changes made:
 - The mouse endpoints have maxPacket=8 and the keyboard endpoints maxPacket=64; these are consistent with Full-Speed interrupt endpoints. The new report should show the raw speed to make interpretation auditable.
 - For Full-Speed interrupt endpoints, bInterval is expressed in 1 ms frames; values 1, 2, and 4 indicate nominal descriptor service intervals of 1, 2, and 4 ms. This is not measured actual packet cadence, jitter, or switch-to-host latency.
 - Build/runtime validation of this correction is pending. User must replace the source and rebuild before relying on the corrected labels.
+
+## USB Inspector v2 successful runtime validation (2026-11-29)
+The user replaced the stale local source, confirmed the new `raw=` output was present, performed a clean MSVC rebuild, and supplied a fresh report generated 2026-11-29 16:17:18. This is the first confirmed successful build **and** runtime validation of USB Inspector v2 with the corrected speed mapping.
+
+### Confirmed results
+- Mouse `VID_04D9:PID_FC38`: Windows connection speed raw value `1`, correctly displayed as **Full Speed (12 Mbps)**. Configuration has 3 interfaces and 84 descriptor bytes. Three interrupt IN endpoints:
+  - `0x81`, max packet 8 bytes, `bInterval=1`.
+  - `0x82`, max packet 8 bytes, `bInterval=2`.
+  - `0x83`, max packet 8 bytes, `bInterval=4`.
+- Keyboard `VID_320F:PID_5000`: Windows connection speed raw value `1`, correctly displayed as **Full Speed (12 Mbps)**. Configuration has 2 interfaces and 59 descriptor bytes. Two interrupt IN endpoints:
+  - `0x81`, max packet 64 bytes, `bInterval=1`.
+  - `0x82`, max packet 64 bytes, `bInterval=1`.
+- The keyboard's 64-byte interrupt endpoints are consistent with Full-Speed operation and resolve the apparent Low-Speed/64-byte contradiction in the earlier report.
+- The mouse and keyboard remain visible under separate root-hub instances in this report. This is topology information only; it does not prove reduced contention or a latency advantage.
+- Both devices report `bcdUSB=0x0200` (USB 2.0 version field). This is not the same thing as negotiated bus speed; the connection speed field is what reports Full Speed here.
+
+### Interpretation and limitations
+- At Full Speed, interrupt endpoint `bInterval` is expressed in 1 ms frames. The mouse descriptor values 1, 2, and 4 therefore specify nominal service intervals of 1, 2, and 4 ms; the keyboard endpoints specify 1 ms.
+- These are descriptor-requested service intervals, **not measured USB packet cadence**, proof that the mouse is actually delivering 1000 reports/s, measured jitter, physical switch latency, or end-to-end Geometry Dash latency.
+- The corrected enum mapping is now runtime-validated: both devices returned raw value 1 and were labeled Full Speed (12 Mbps).
+- USB Inspector v2 successfully examined two hub interfaces and found both known device matches. It remains a read-only descriptor/topology inspector, not a packet analyzer or latency measurement tool.
+
+### Next research step
+Keep the descriptor findings as the static USB baseline. Next, design a controlled, measurement-only way to observe actual HID report arrival timing (if feasible with available Windows interfaces or a USB protocol analyzer), and compare repeated host-observed timings under documented conditions. Do not infer actual polling jitter from `bInterval` alone or change ports/settings yet.
+
