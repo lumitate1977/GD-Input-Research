@@ -87,3 +87,10 @@ Chronological record of research and experiments.
 - Added `usbiodef.lib` to the source pragma-link directive and the batch build command.
 - Commits: source `3779ec29acdaa7f326e9e60851f4c90f355f614c`; build script `434a7283ef0d2661db176af649d11c03a2d44412`.
 - Validation remains pending: the user must rerun `build_and_run.bat` and share either the new compiler/linker output or generated report.
+
+
+## 2026-11-29 — USB Inspector v2 repeated GUID linker failure
+- User reported `GUID_DEVINTERFACE_USB_HUB` remained unresolved after adding `usbiodef.lib`.
+- Changed the source to include `initguid.h` immediately before `usbiodef.h`, defining the GUID in the program's translation unit.
+- Removed `usbiodef.lib` from the batch link command; `setupapi.lib` remains.
+- Build/runtime validation is pending. Both the source and batch file must be replaced locally before rebuilding.
