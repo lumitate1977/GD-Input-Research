@@ -146,3 +146,40 @@ The Raw Input monitor source has now been updated to observe both keyboard and m
 - QPC values remain application-handling timestamps, not physical switch-transition or Geometry Dash handling timestamps.
 
 Next steps: user should replace the local `input_monitor.cpp` with the updated repository version, recompile using the existing MSVC command, then run separate saved trials for Up Arrow, F, and N. Test W separately when measuring 2-player input. Save each run under a distinct CSV filename to avoid overwriting.
+## Keyboard timing and USB topology update (2026-11-28, current session)
+
+### Raw Input keyboard trials
+The user successfully rebuilt and ran the keyboard-enabled monitor. Raw CSV files were saved locally in the input_monitor folder; they have not been uploaded to GitHub.
+
+- `keyboard_up_trial1.csv`: mixed-key activity (F, N, Up Arrow, W, plus one incidental VK_69/E event), so it is not a clean Up Arrow baseline.
+  - F: 22 intervals, median 161.017 ms; 23 holds, median 56.0163 ms.
+  - N: 23 intervals, median 167.954 ms; 24 holds, median 46.9851 ms.
+  - Up Arrow: 29 intervals, median 169.918 ms; 30 holds, median 47.0454 ms. Mean interval 356.37 ms is distorted by several multi-second pauses.
+  - W: 27 intervals, median 168.015 ms; 28 holds, median 55.043 ms. Mean interval 375.104 ms is similarly distorted by multi-second pauses.
+- `keyboard_up_trial2.csv`: controlled Up Arrow tapping at normal pace.
+  - 105 intervals; mean 126.732 ms; median 123.048 ms; p95 133.051 ms; p99 150.599 ms; standard deviation 7.75722 ms; min 104.003 ms; max 151.012 ms.
+  - 106 holds; mean 51.6018 ms; median 48.9835 ms; p95 66.4065 ms; p99 67.0066 ms; standard deviation 7.18655 ms.
+  - Median interval corresponds to about 8.13 host-observed presses/second.
+- `keyboard_up_fast.csv`: controlled faster Up Arrow tapping.
+  - 94 intervals; mean 113.48 ms; median 113.037 ms; p95 124.953 ms; p99 125.55 ms; standard deviation 7.75909 ms; min 93.9773 ms; max 132.008 ms.
+  - 95 holds; mean 53.0945 ms; median 54.9857 ms; p95 64.9991 ms; p99 67.0512 ms; standard deviation 6.12764 ms.
+  - Median interval corresponds to about 8.85 host-observed presses/second, approximately 8.1% faster than the normal trial's median interval.
+- Interpretation: these are application-side QPC observations of Raw Input message handling. They do not directly measure electrical switch transitions, USB packet arrival times, keyboard scan rate, or Geometry Dash event handling. The faster trial is a short manual sample, not a maximum-performance or repeatability claim.
+
+### Windows USB device identification and topology
+PowerShell `Get-PnpDevice -PresentOnly` output identified:
+- Keyboard composite USB device: `USB\VID_320F&PID_5000\6&249C7F1&0&2`.
+- Main keyboard HID interface: `HID\VID_320F&PID_5000&MI_01&COL01\8&44D995F&0&0000`.
+- Additional keyboard-class interface: `HID\VID_320F&PID_5000&MI_00\8&2824D721&0&0000`. Treat it as another interface of the same VID/PID composite device unless further evidence distinguishes it; do not assume it is headphones.
+- Mouse composite USB device: `USB\VID_04D9&PID_FC38\6&2D7ADCD3&0&14`.
+- Mouse HID mouse interface: `HID\VID_04D9&PID_FC38&MI_00\8&631C46D&0&0000`.
+- User's headphones have not been identified in this listing; do not label any listed interface as headphones without evidence.
+- Keyboard composite device parent chain: USB Root Hub `USB\ROOT_HUB30\5&310F9C93&0&0`, whose parent PCI device was `PCI\VEN_1022&DEV_149C&SUBSYS_7B861462&REV_00\4&8F327EB&0&0341`. Windows identifies it as **AMD USB 3.10 eXtensible Host Controller - 1.10 (Microsoft)**.
+- Mouse composite device parent is USB Root Hub `USB\ROOT_HUB30\5&3335101&0&0`, whose parent PCI ID begins `PCI\VEN_1022&DEV_43EE&SUBSYS_11421B21&REV_00`.
+- A wildcard query for `PCI\VEN_1022&DEV_43EE*` returned two controller instances with the same hardware ID but different instance paths. Do not assume which instance owns the mouse without matching the exact parent instance ID. The keyboard and mouse were observed under different root-hub instance IDs and different PCI hardware IDs (149C vs 43EE), but validate the exact host-controller instance mapping before drawing stronger conclusions.
+- Device Manager's generic "USB Gaming Mouse" / "USB Input Device" descriptions were misleading. Use full instance IDs and parent relationships rather than friendly names.
+- The PowerShell command `Get-PnpDevice -PresentOnly -InstanceId 'USB\VID_320F&PID_5000'` failed because it used a partial instance ID. Using the full composite device instance ID succeeded.
+- No USBTreeView descriptor inspection has been done yet. No endpoint `bInterval`, negotiated bus speed, actual polling interval, USB jitter, or report latency has been measured.
+
+### Immediate next step
+Use USB Device Tree Viewer (USBTreeView) to inspect the keyboard's exact USB device node and descriptors. Record negotiated device speed, interface/endpoint descriptors, interrupt IN endpoint(s), and `bInterval`. Explain that descriptor interval is a configured polling interval/maximum service interval, not a direct measurement of observed packet timing or end-to-end latency. Avoid recommending port changes until topology and a repeatable measurement protocol are established.
