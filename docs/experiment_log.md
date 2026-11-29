@@ -72,3 +72,11 @@ Chronological record of research and experiments.
 - The report does not expose negotiated USB speed, endpoint descriptors, transfer type, max packet size, or `bInterval`. It does not measure USB packet timing/jitter, physical switch timing, or game latency.
 - Multiple HID entries are interfaces/functions of each composite device, not additional physical devices.
 - Next: obtain the keyboard's USB configuration/interface/endpoint descriptors with USBTreeView or a dedicated descriptor-query utility; interpret `bInterval` as a configured service interval, not measured packet timing.
+
+
+## 2026-11-29 — USB Inspector v2 MSVC build-error correction
+- User attempted to compile the initial native USB Inspector v2 and reported missing IOCTL macro definitions, a speed-field enum conversion error, and a zero-length-array-related compile error.
+- Updated `tools/usb_inspector_v2/usb_inspector_v2.cpp` in GitHub commit `7652b91c6be0e002410c845edb85f4b40e26f0b5`.
+- Added `winioctl.h`; handled the SDK speed field as a byte; allocated connection information with room for the variable-length pipe list; and parsed interface/endpoint descriptor fields by standard descriptor byte offsets.
+- Validation status: source correction is committed, but no successful MSVC build or runtime report has yet been confirmed. Do not treat v2 as working until the user rebuilds and supplies output.
+- Next step: user should pull/download the latest repository version and rerun `build_and_run.bat` from the x64 Native Tools Command Prompt for Visual Studio. If errors remain, capture the complete new compiler output.
