@@ -117,3 +117,14 @@ Chronological record of research and experiments.
 - Conclusion: USB Inspector v2 successfully builds/runs and reports Full-Speed operation for both peripherals. Keyboard 64-byte interrupt endpoints are valid at Full Speed; the earlier apparent contradiction is resolved.
 - Next: retain these as static descriptor baselines. Investigate a measurement-only method for actual HID report-arrival timing and jitter; do not treat `bInterval` as observed cadence or claim a performance benefit.
 
+
+
+## 2026-11-29 — HID mouse report timing monitor added
+- USB Inspector v2's successful descriptor report identifies mouse interface 0 as HID Boot Mouse (class 0x03, subclass 0x01, protocol 0x02), with interrupt IN endpoint 0x81 and bInterval=1. Interface 1 is Boot Keyboard (protocol 0x01); interface 2 is an additional HID interface.
+- Added tools/hid_mouse_report_monitor/hid_mouse_report_monitor.cpp, build_and_run.bat, and README.md.
+- The utility enumerates HID collections for VID:PID 04D9:FC38 and selects a Generic Desktop Mouse collection (Usage Page 0x01, Usage 0x02). It uses shared read access and overlapped HID reads, timestamping observed completions with QueryPerformanceCounter for a 20-second capture.
+- CSV output includes report index, QPC ticks, elapsed microseconds, interval between completed reads, and report bytes.
+- The utility is observational only: no output/feature reports, device configuration changes, or synthetic inputs. It does not attempt exclusive access if shared read fails.
+- Critical limitation: timestamps mark when the user-mode process observes completed HID reads. They include Windows/HID stack delivery and scheduling, and are not USB bus packet timestamps, physical switch-transition timestamps, or Geometry Dash event timestamps.
+- Status: files committed to GitHub; user has not yet built or run this tool. No report timing results or performance advantage claimed.
+- Next: user downloads the new tool folder, builds from an x64 Native Tools Command Prompt, performs a 20-second normal movement/click capture, and shares the console output and CSV for review.
