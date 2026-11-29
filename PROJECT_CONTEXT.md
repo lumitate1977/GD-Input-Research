@@ -108,3 +108,25 @@ A product database citing the RTINGS test reports 23.1 ms click latency for its 
 
 ## Status (2026-11-28)
 Planning and literature review only. No hardware prototype, measurement tool, demonstrated latency improvement, or Pointercrate approval exists yet.
+
+
+## Measurement tool implemented (2026-11-28)
+A first measurement-only Windows utility has been added at `tools/input_monitor/input_monitor.cpp`.
+
+- Native C++ / Win32 application using Windows Raw Input to observe mouse button and wheel events.
+- Uses QueryPerformanceCounter (QPC) and records elapsed ticks plus milliseconds from startup.
+- Logs left/right/middle/X1/X2 down/up events and vertical/horizontal wheel events to CSV.
+- Assigns session-local device indices; it does not write persistent device identifiers or serial numbers.
+- Prints intervals between successive button-down events by button name: mean, median, p95, p99, standard deviation, minimum, and maximum.
+- Build instructions and manual test protocol are in `tools/input_monitor/README.md`.
+- Strictly observational: no input injection, suppression, replay, filtering, delay, or gameplay modification.
+- Important limitation: QPC marks when this application handles a Raw Input event. It is not a direct timestamp of the physical switch transition, USB electrical arrival, or Geometry Dash event handling.
+- The current summary pools same-named buttons across multiple connected mice. Use only the test mouse during baseline runs.
+- Source is committed, but it has not yet been compiled or run on the user's Windows machine. No measurements or performance advantage are claimed.
+
+### Immediate next steps
+1. Build on Windows using the MSVC command in the tool README.
+2. Run three 30–60 second manual-click trials with the M602A Griffin at its usual 1000 Hz setting.
+3. Keep each raw CSV and record the USB port, Windows build, and test conditions.
+4. Review interval distributions before testing alternative ports or controlled system load.
+5. Only after host-side baselines are repeatable, investigate an independent physical-switch reference or legitimate device-side telemetry.
