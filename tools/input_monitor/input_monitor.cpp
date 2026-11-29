@@ -22,6 +22,7 @@ std::ofstream csv;
 LARGE_INTEGER qpc_frequency{};
 LARGE_INTEGER start_qpc{};
 std::atomic<bool> running{true};
+HWND monitor_window = nullptr;
 std::mutex output_mutex;
 std::unordered_map<HANDLE, unsigned> device_numbers;
 unsigned next_device_number = 1;
@@ -201,10 +202,7 @@ int wmain(int argc, wchar_t* argv[]) {
     std::thread stop_thread([] {
         std::wstring line;
         std::getline(std::wcin, line);
-        if (running) PostMessageW(HWND_BROADCAST, WM_NULL, 0, 0);
-        running = false;
-        // Posting WM_CLOSE to the hidden window is done through its registered class below.
-        PostThreadMessageW(GetCurrentThreadId(), WM_QUIT, 0, 0);
+        if (monitor_window) PostMessageW(monitor_window, WM_CLOSE, 0, 0);
     });
 
     MSG msg{};
@@ -212,7 +210,7 @@ int wmain(int argc, wchar_t* argv[]) {
         TranslateMessage(&msg);
         DispatchMessageW(&msg);
     }
-    if (stop_thread.joinable()) stop_thread.detach();
+    if (stop_thread.joinable()) stop_thread.join();
     csv.close();
     print_summary();
     std::wcout << L"\nSaved raw events to " << output_path << L"\n";
