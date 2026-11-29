@@ -184,7 +184,9 @@ int wmain(int argc, wchar_t* argv[]) {
         return 1;
     }
 
-    monitor_window = hwnd;\n\n    RAWINPUTDEVICE rid{};
+    monitor_window = hwnd;
+
+    RAWINPUTDEVICE rid{};
     rid.usUsagePage = 0x01; // Generic Desktop Controls
     rid.usUsage = 0x02;     // Mouse
     rid.dwFlags = RIDEV_INPUTSINK;
