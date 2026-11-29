@@ -245,3 +245,16 @@ A second, native Windows C++ utility has been added at `tools/usb_inspector_v2/`
 
 ### Immediate user step
 Download the repository's `tools/usb_inspector_v2/` folder (or download the three files individually), then run `build_and_run.bat` from the **x64 Native Tools Command Prompt for Visual Studio**. Send the generated timestamped report or any compiler errors. Do not run as Administrator unless ordinary access fails and a specific permission error is observed.
+
+
+## USB Inspector v2 compiler-fix update (2026-11-29)
+The user reported MSVC errors from the initial USB Inspector v2 source. The repository source at `tools/usb_inspector_v2/usb_inspector_v2.cpp` has been revised in commit `7652b91c6be0e002410c845edb85f4b40e26f0b5`.
+
+Changes made:
+- Added the Windows `winioctl.h` header for `CTL_CODE` and the `FILE_DEVICE_*`, `METHOD_*`, and `FILE_ANY_ACCESS` definitions used by USB IOCTL macros.
+- Changed negotiated-speed formatting to handle the SDK's `UCHAR` speed field directly, avoiding an invalid implicit conversion to `USB_DEVICE_SPEED`.
+- Reworked connection-information storage to allocate a buffer for the variable-length pipe list rather than instantiate the flexible-array structure as a local stack object.
+- Parsed standard interface and endpoint descriptor fields from their specified byte offsets, avoiding dependence on optional SDK structure declarations.
+- Used `offsetof(USB_DESCRIPTOR_REQUEST, Data)` for the descriptor payload offset.
+
+**Validation status:** The corrected source has been committed to GitHub but has not yet been compiled on the user's Windows machine. Do not claim the errors are fully resolved until the user rebuilds it. The program remains read-only. Descriptor IOCTL access and downstream-hub traversal remain limitations; `bInterval` is not measured packet timing.
