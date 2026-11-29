@@ -80,3 +80,10 @@ Chronological record of research and experiments.
 - Added `winioctl.h`; handled the SDK speed field as a byte; allocated connection information with room for the variable-length pipe list; and parsed interface/endpoint descriptor fields by standard descriptor byte offsets.
 - Validation status: source correction is committed, but no successful MSVC build or runtime report has yet been confirmed. Do not treat v2 as working until the user rebuilds and supplies output.
 - Next step: user should pull/download the latest repository version and rerun `build_and_run.bat` from the x64 Native Tools Command Prompt for Visual Studio. If errors remain, capture the complete new compiler output.
+
+
+## 2026-11-29 — USB Inspector v2 linker correction
+- User reported unresolved external symbol `GUID_DEVINTERFACE_USB_HUB` during linking.
+- Added `usbiodef.lib` to the source pragma-link directive and the batch build command.
+- Commits: source `3779ec29acdaa7f326e9e60851f4c90f355f614c`; build script `434a7283ef0d2661db176af649d11c03a2d44412`.
+- Validation remains pending: the user must rerun `build_and_run.bat` and share either the new compiler/linker output or generated report.
