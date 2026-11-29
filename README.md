@@ -37,7 +37,7 @@ PROJECT_CONTEXT.md
 
 ## Status
 
-Research planning only. No custom firmware, measurement tool, competitive advantage, or Pointercrate approval has been demonstrated yet. See [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) and the research notes for current hypotheses and next steps.
+An initial Windows Raw Input/QPC measurement utility is implemented in `tools/input_monitor/` but has not yet been built or tested on the user's machine. No hardware-origin timestamps, competitive advantage, or Pointercrate approval have been demonstrated. See [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) and the experiment notes for the current status.
 
 ## Safety and integrity
 
