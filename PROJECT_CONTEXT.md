@@ -88,5 +88,23 @@ If possible, read the exact model code from the underside label or original pack
 - `data/`: data-handling guidance; avoid committing personal/raw traces by default.
 - `docs/`: discoveries and chronological experiment log.
 
+## Confirmed mouse model (2026-11-28)
+The user confirmed the mouse as **Redragon M602A Griffin**. This matches Redragon's official product listing named **M602A-RGB**.
+
+- Working model identification: Redragon M602A Griffin / M602A-RGB.
+- Official specifications: wired USB, up to 7200 DPI, RGB, 9 programmable buttons (including rapid-fire), and polling-rate options of 125/250/500/1000 Hz.
+- User reports using 1000 Hz. This is the nominal selected setting, not a measurement of actual USB report intervals or switch-to-host latency.
+- Exact internal PCB, USB controller, firmware revision, sensor revision, and switch part number remain unknown.
+- Do not confuse this wired M602A Griffin with other M602-labelled products such as M602-KS wireless or Nemeanlion variants.
+
+### Published latency reference — not a measurement of the user's unit
+A product database citing the RTINGS test reports 23.1 ms click latency for its tested M602 Griffin at 1000 Hz with the review's lowest-latency settings. This is a reason to measure the user's actual mouse, not a result that can be attributed to it. Test-unit revision, firmware, settings, and methodology may differ. No documented adjustable debounce setting or manufacturer absolute click-latency claim was found in the reviewed database.
+
+### Sources
+- Official Redragon M602A-RGB specifications: https://redragon.com/products/redragon-m602a-rgb-wired-gaming-mice
+- Redragon M602 product/variant listing: https://www.redragonzone.com/detail.html?id=1224
+- RTINGS M602 Griffin review: https://www.rtings.com/mouse/reviews/redragon/m602-griffin-rgb-wired
+- M602 Griffin specification/measurement cross-reference: https://arkivo.dev/mice/redragon-m602-griffin
+
 ## Status (2026-11-28)
 Planning and literature review only. No hardware prototype, measurement tool, demonstrated latency improvement, or Pointercrate approval exists yet.
