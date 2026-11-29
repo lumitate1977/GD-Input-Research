@@ -105,3 +105,15 @@ Chronological record of research and experiments.
 - Likely interpretation of the first report: displayed Low corresponds to raw value 1, which should be Full Speed (12 Mbps). This remains provisional because the old report omitted the raw value; rerun the corrected program to confirm.
 - For Full-Speed interrupt endpoints, descriptor bInterval values 1, 2, and 4 correspond to nominal 1 ms, 2 ms, and 4 ms frame intervals. These are descriptor intervals, not measured report timing or jitter.
 - Next: user downloads the corrected `usb_inspector_v2.cpp`, rebuilds/runs, and shares the new report. Then compare the raw speed values and endpoint descriptors.
+
+## 2026-11-29 — USB Inspector v2 successful build and descriptor report
+- User confirmed the updated local source contained the `raw=` output, deleted the old generated executable/object, and successfully rebuilt and ran USB Inspector v2.
+- Fresh report generated 2026-11-29 16:17:18. It examined two accessible hub interfaces, two connected ports, and matched both known devices.
+- Mouse `VID_04D9:PID_FC38`: speed raw value 1 = **Full Speed (12 Mbps)**; 3 interfaces; interrupt IN endpoints `0x81` maxPacket 8 / `bInterval=1`, `0x82` maxPacket 8 / `bInterval=2`, and `0x83` maxPacket 8 / `bInterval=4`.
+- Keyboard `VID_320F:PID_5000`: speed raw value 1 = **Full Speed (12 Mbps)**; 2 interfaces; interrupt IN endpoints `0x81` and `0x82`, each maxPacket 64 / `bInterval=1`.
+- Both devices report `bcdUSB=0x0200`. This descriptor version field does not override the negotiated connection speed field.
+- The corrected zero-based Windows USB speed mapping is now validated against a fresh runtime report. The earlier Low Speed labels were a source-code enum bug, not actual evidence of Low-Speed operation.
+- At Full Speed, interrupt `bInterval` is in 1 ms frames: the mouse endpoints specify nominal 1/2/4 ms service intervals; the keyboard endpoints specify 1 ms. These descriptor values are not measured packet-arrival intervals, actual polling rates, USB jitter, switch-to-host latency, or game latency.
+- Conclusion: USB Inspector v2 successfully builds/runs and reports Full-Speed operation for both peripherals. Keyboard 64-byte interrupt endpoints are valid at Full Speed; the earlier apparent contradiction is resolved.
+- Next: retain these as static descriptor baselines. Investigate a measurement-only method for actual HID report-arrival timing and jitter; do not treat `bInterval` as observed cadence or claim a performance benefit.
+
