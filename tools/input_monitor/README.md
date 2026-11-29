@@ -31,7 +31,7 @@ input_monitor.exe
 By default, it writes `input_events.csv` in the current directory. Or provide a CSV path:
 
 ```bat
-input_monitor.exe C:\\Users\\YourName\\Desktop\\run1.csv
+input_monitor.exe C:\Users\YourName\Desktop\run1.csv
 ```
 
 Click manually as usual, then return to the console and press Enter to stop. The CSV is flushed after each event.
