@@ -258,3 +258,10 @@ Changes made:
 - Used `offsetof(USB_DESCRIPTOR_REQUEST, Data)` for the descriptor payload offset.
 
 **Validation status:** The corrected source has been committed to GitHub but has not yet been compiled on the user's Windows machine. Do not claim the errors are fully resolved until the user rebuilds it. The program remains read-only. Descriptor IOCTL access and downstream-hub traversal remain limitations; `bInterval` is not measured packet timing.
+
+
+## USB Inspector v2 linker correction (2026-11-29)
+- User's next build reached the linker but failed with unresolved external `GUID_DEVINTERFACE_USB_HUB`.
+- Added `usbiodef.lib` to the source's MSVC pragma-link directives and to `build_and_run.bat`.
+- Commits: source `3779ec29acdaa7f326e9e60851f4c90f355f614c`; build script `434a7283ef0d2661db176af649d11c03a2d44412`.
+- Still awaiting a successful build and runtime report on the user's PC.
