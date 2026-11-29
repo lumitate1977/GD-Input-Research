@@ -183,3 +183,20 @@ PowerShell `Get-PnpDevice -PresentOnly` output identified:
 
 ### Immediate next step
 Use USB Device Tree Viewer (USBTreeView) to inspect the keyboard's exact USB device node and descriptors. Record negotiated device speed, interface/endpoint descriptors, interrupt IN endpoint(s), and `bInterval`. Explain that descriptor interval is a configured polling interval/maximum service interval, not a direct measurement of observed packet timing or end-to-end latency. Avoid recommending port changes until topology and a repeatable measurement protocol are established.
+
+
+## Automated USB inspection utility (2026-11-28)
+A read-only PowerShell helper has been added at `tools/usb_inspector/GD_USB_Inspector.ps1`.
+
+- Enumerates present USB/HID Plug-and-Play devices.
+- Highlights the currently identified keyboard VID/PID `VID_320F&PID_5000` and mouse VID/PID `VID_04D9&PID_FC38`.
+- Collects selected PnP properties, parent chains, USB host-controller entries, and exports both a timestamped text report and CSV inventory into `usb_inspector_output` beside the script.
+- Does not change device settings, drivers, input behavior, or registry values.
+- Important limitation: Windows PnP properties do not consistently expose endpoint descriptors or `bInterval`; this first version does not retrieve USB endpoint descriptors. It therefore does not replace USBTreeView for endpoint transfer type / `bInterval`, and does not measure actual USB packet timing, polling jitter, switch timing, or game latency.
+- The utility has been added to GitHub but has not yet been run on the user's PC. Validate its output before relying on it.
+- User-facing standalone copy was also generated as `GD_USB_Inspector.ps1`.
+
+### How to run
+Right-click the script and choose **Run with PowerShell**, or open PowerShell in the script's folder and run:
+`powershell -NoProfile -ExecutionPolicy Bypass -File .\GD_USB_Inspector.ps1`
+Then open the generated text report in `usb_inspector_output` and share it for interpretation.
