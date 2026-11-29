@@ -61,3 +61,11 @@ Build a measurement-only Windows prototype that logs host-side event timestamps 
 
 ## Status (2026-11-28)
 Planning and literature review only. No hardware prototype, measurement tool, demonstrated latency improvement, or Pointercrate approval exists yet.
+
+
+## User's current mouse (reported 2026-11-28)
+- Brand/model family: Redragon M602 Gaming Mouse.
+- User reports 1000 Hz polling rate.
+- Exact suffix/revision is not yet confirmed. Redragon has multiple distinct M602-family variants (including M602A-RGB, M602-STD, M602-1/Nemeanlion 2, M602-KS and others); do not assume their internals or firmware are interchangeable.
+- Next step: ask the user to read the exact model suffix from the underside label or packaging. If necessary, obtain Windows USB hardware IDs from Device Manager (Hardware Ids, VID/PID) to identify the USB device revision.
+- Research implication: treat this as a 1 kHz baseline device. The nominal interval is 1 ms, but actual report timing and physical switch-to-host latency must be measured; polling rate alone does not establish click latency or jitter.
