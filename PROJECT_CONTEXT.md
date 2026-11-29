@@ -40,7 +40,36 @@ Build a measurement-only Windows prototype that logs host-side event timestamps 
 - CPU: AMD Ryzen 7 5800X
 - GPU: AMD Radeon RX 6600 8 GB
 - RAM: 32 GB DDR4
-- Input device: not yet specified; ask for exact mouse/keyboard model before hardware-specific design.
+- Input device: Redragon M602 wired RGB gaming mouse, marketed/listed as up to 7200 DPI with programmable buttons; user reports using 1000 Hz polling.
+
+## Current mouse identification (updated 2026-11-28)
+User supplied this product title/description:
+"Redragon M602 Wired RGB Gaming Mouse 7200 DPI - Remapping Keys, Black; 9 Programmable Buttons, Professional Software, Vibing Backlit, Stable Lag-Free, Ergonomic Grip Body Comfort for Gamer Office."
+
+### Best current identification
+- The specifications strongly resemble the original Redragon M602 Griffin / M602A-RGB family.
+- Redragon's official M602A-RGB page lists wired USB, up to 7200 DPI, RGB, programmable buttons, and polling-rate options of 125/250/500/1000 Hz.
+- The user's earlier statement identifies 1000 Hz as the polling rate currently being used.
+- This is not enough to prove the exact suffix, PCB, USB controller, firmware, switch part number, or sensor revision. Treat "M602A-RGB / Griffin family" as a likely match, not a verified hardware identity.
+- Do not confuse it with the separate M602 Nemeanlion family or other M602-labelled revisions. Redragon's downloads page lists multiple distinct M602-family software packages.
+- The seller/title's "9 programmable buttons" wording is recorded as supplied by the user; button-count descriptions vary across listings and should not be used to infer the internal hardware revision.
+- No hardware timestamp telemetry, adjustable debounce setting, firmware access, or exact switch/controller identity has been established for this particular unit.
+
+### Sources reviewed
+- Redragon official M602A-RGB product specifications: https://redragon.com/products/redragon-m602a-rgb-wired-gaming-mice
+- Redragon official software/download listing, showing distinct M602 variants: https://redragon.com/pages/software-download
+- RTINGS M602 Griffin RGB Wired review: https://www.rtings.com/mouse/reviews/redragon/m602-griffin-rgb-wired
+- A product database cross-reference for M602 Griffin: https://arkivo.dev/mice/redragon-m602-griffin
+
+### Next identification step
+If possible, read the exact model code from the underside label or original packaging (for example M602, M602A-RGB, M602A-BA, or another suffix). If there is no suffix, obtain the USB Hardware Ids (VID/PID) from Windows Device Manager. Do not assume a VID/PID from an online listing is correct for this physical unit.
+
+### Research implications
+- Use the mouse as the current 1 kHz baseline; nominal 1 kHz corresponds to a 1 ms report interval, not a guarantee of 1 ms switch-to-host latency.
+- First build a host-side Raw Input + QueryPerformanceCounter (QPC) measurement logger. It can measure host-observed event timing, not the exact physical switch transition.
+- Check whether the device exposes any legitimate telemetry before considering external instrumentation. Do not attempt firmware modification or input-path changes at this stage.
+- Record the exact device identifier, firmware/software version if available, USB port/topology, and polling setting before collecting results.
+- Any reported click-latency result from a review of a similarly named M602 must not be attributed to this exact unit until the hardware revision is matched.
 
 ## Roadmap
 - [ ] Review existing device-side timestamping approaches and relevant HID/USB capabilities.
@@ -61,11 +90,3 @@ Build a measurement-only Windows prototype that logs host-side event timestamps 
 
 ## Status (2026-11-28)
 Planning and literature review only. No hardware prototype, measurement tool, demonstrated latency improvement, or Pointercrate approval exists yet.
-
-
-## User's current mouse (reported 2026-11-28)
-- Brand/model family: Redragon M602 Gaming Mouse.
-- User reports 1000 Hz polling rate.
-- Exact suffix/revision is not yet confirmed. Redragon has multiple distinct M602-family variants (including M602A-RGB, M602-STD, M602-1/Nemeanlion 2, M602-KS and others); do not assume their internals or firmware are interchangeable.
-- Next step: ask the user to read the exact model suffix from the underside label or packaging. If necessary, obtain Windows USB hardware IDs from Device Manager (Hardware Ids, VID/PID) to identify the USB device revision.
-- Research implication: treat this as a 1 kHz baseline device. The nominal interval is 1 ms, but actual report timing and physical switch-to-host latency must be measured; polling rate alone does not establish click latency or jitter.
