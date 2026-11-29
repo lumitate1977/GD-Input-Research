@@ -37,3 +37,16 @@ Chronological record of research and experiments.
 - **Unexpected issues:**
 - **Conclusion:**
 - **Next step:**
+
+
+## 2026-11-28 — First Windows measurement tool implemented
+- Added `tools/input_monitor/input_monitor.cpp`, a native Win32 C++ utility using Raw Input and QueryPerformanceCounter.
+- Records mouse button down/up and wheel events to CSV with QPC elapsed ticks and milliseconds.
+- Prints successive button-down interval statistics: mean, median, p95, p99, standard deviation, minimum, and maximum.
+- Uses session-local device indices; no persistent device serial/identifier is written.
+- Updated the tool README with MSVC build instructions, a manual test procedure, interpretation limits, and privacy/safety notes.
+- Updated Experiment 01 with the implementation and repeatable baseline protocol.
+- Safety boundary maintained: no input injection, suppression, replay, filtering, delay, or gameplay modification.
+- Limitation: timestamps represent when the logger handles Raw Input messages, not physical switch-transition time or Geometry Dash event handling. The summary pools same-named buttons across devices, so use only the test mouse during baseline runs.
+- Status: source committed, but not yet compiled or executed on the user's Windows machine. No measurements or advantage claimed.
+- Next step: build on Windows, run at least three 30–60 second manual-click trials, and review the CSV/statistics.
