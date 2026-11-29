@@ -307,3 +307,16 @@ The user replaced the stale local source, confirmed the new `raw=` output was pr
 ### Next research step
 Keep the descriptor findings as the static USB baseline. Next, design a controlled, measurement-only way to observe actual HID report arrival timing (if feasible with available Windows interfaces or a USB protocol analyzer), and compare repeated host-observed timings under documented conditions. Do not infer actual polling jitter from `bInterval` alone or change ports/settings yet.
 
+
+
+## HID mouse report timing monitor added (2026-11-29)
+A read-only Windows HID report monitor has been added at tools/hid_mouse_report_monitor/.
+
+- Source: hid_mouse_report_monitor.cpp; build/run helper: build_and_run.bat; instructions: README.md.
+- Targets the confirmed Redragon mouse VID:PID 04D9:FC38 and enumerates Windows HID collections with Generic Desktop / Mouse usage (Usage Page 0x01, Usage 0x02).
+- Opens the first matching mouse collection for shared read with overlapped ReadFile and QueryPerformanceCounter timestamps. Captures for 20 seconds and writes hid_mouse_reports.csv with report bytes, QPC ticks, elapsed microseconds, and intervals between completed reads.
+- Sends no output reports, feature reports, configuration changes, or synthetic input. If shared read fails, it exits rather than attempting exclusive access.
+- This measures when this user-mode process observes completed HID reads. It includes Windows/HID stack delivery and thread scheduling; it is not a USB bus timestamp, physical switch timestamp, or Geometry Dash event timestamp.
+- USB Inspector v2's mouse descriptor has interface 0 marked HID Boot Mouse (class 0x03, subclass 0x01, protocol 0x02) with interrupt IN endpoint 0x81 and bInterval=1. Interface 1 is the boot keyboard interface (protocol 0x01), and interface 2 is another HID interface. The HID usage-based enumeration targets the mouse collection without hardcoding an endpoint address.
+- The tool has been committed but has not yet been built or run on the user's PC. No timing results or performance improvement are claimed.
+- Next: user downloads the new folder, builds in an x64 Native Tools Command Prompt, runs one 20-second capture while moving/clicking normally, and shares the console summary plus CSV. Review report format and whether multiple mouse collections are found before treating the data as a baseline.
