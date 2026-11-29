@@ -230,3 +230,18 @@ The user successfully ran `tools/usb_inspector/GD_USB_Inspector.ps1` and pasted 
 
 ### Next step
 Inspect the keyboard's descriptors with USBTreeView or implement a descriptor-reading utility that can query the relevant USB configuration/interface/endpoint descriptors. Record `bInterval` as a descriptor setting only; it is not a measurement of actual packet arrival timing or latency.
+
+
+## USB Inspector v2 implementation (2026-11-29)
+A second, native Windows C++ utility has been added at `tools/usb_inspector_v2/`.
+
+- `usb_inspector_v2.cpp` enumerates accessible USB hub interfaces with SetupAPI, queries each hub's directly connected ports, and attempts to retrieve `USB_NODE_CONNECTION_INFORMATION_EX` connection details.
+- It reports the negotiated connection speed exposed by the Windows hub driver, device VID/PID, USB device version, interface descriptors, endpoint addresses/directions, transfer types, maximum packet sizes, and endpoint `bInterval` values when the relevant IOCTLs succeed.
+- It highlights the known keyboard `VID_320F&PID_5000` and mouse `VID_04D9&PID_FC38`.
+- `build_and_run.bat` compiles with MSVC and runs the program; `README.md` documents usage and interpretation.
+- Read-only: no driver, registry, device setting, topology, or input-path modifications.
+- Important limitations: this initial implementation enumerates directly attached ports on accessible hub interfaces and does not recursively walk downstream hubs. USB drivers/controllers may deny or incompletely return descriptor IOCTLs. `bInterval` is a descriptor field, not measured packet cadence, USB jitter, physical switch timing, or game latency.
+- **Validation status:** source has been committed but has not yet been compiled or tested on the user's Windows machine. Treat it as an initial implementation; inspect any MSVC errors and revise before interpreting output.
+
+### Immediate user step
+Download the repository's `tools/usb_inspector_v2/` folder (or download the three files individually), then run `build_and_run.bat` from the **x64 Native Tools Command Prompt for Visual Studio**. Send the generated timestamped report or any compiler errors. Do not run as Administrator unless ordinary access fails and a specific permission error is observed.
