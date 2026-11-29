@@ -1,13 +1,15 @@
 # Windows Raw Input monitor
 
-A measurement-only Windows C++ utility that records mouse events delivered through Windows Raw Input and timestamps their observation using QueryPerformanceCounter (QPC).
+A measurement-only Windows C++ utility that records keyboard and mouse events delivered through Windows Raw Input and timestamps their observation using QueryPerformanceCounter (QPC).
 
 ## What it records
-- Left, right, middle, X1, and X2 button down/up events.
-- Vertical and horizontal wheel events.
-- QPC elapsed ticks and milliseconds from monitor startup.
+- Keyboard key-down and key-up events, including the user's Geometry Dash controls: Up Arrow, F, N, and W.
+- Mouse left/right/middle/X1/X2 button down/up events and vertical/horizontal wheel events.
+- QPC elapsed milliseconds from monitor startup.
 - A session-local device index (not a serial number or persistent hardware ID).
-- Intervals between successive button-down events: mean, median, p95, p99, standard deviation, minimum, and maximum.
+- Per-control intervals between successive key/button-down events: mean, median, p95, p99, standard deviation, minimum, and maximum.
+- Per-key hold durations (key-down to key-up) with the same summary statistics.
+- Repeated Windows key-down messages while a key remains held are ignored for press-interval counting.
 
 ## Build (Windows)
 Requirements: Windows 10/11 and Microsoft Visual C++ Build Tools with the Desktop development with C++ workload.
@@ -31,26 +33,25 @@ input_monitor.exe
 By default, it writes `input_events.csv` in the current directory. Or provide a CSV path:
 
 ```bat
-input_monitor.exe C:\Users\YourName\Desktop\run1.csv
+input_monitor.exe C:\Users\YourName\Desktop\keyboard_trial1.csv
 ```
 
-Click manually as usual, then return to the console and press Enter to stop. The CSV is flushed after each event.
+Test the keys you normally use (Up Arrow, F, N, and W), then return to the console and press Enter to stop. The CSV is flushed after each event.
 
-## First baseline protocol
-1. Set the Redragon M602A Griffin to its usual 1000 Hz setting; record the setting, USB port, Windows version, and background workload.
-2. Start a fresh CSV run.
-3. Perform comfortable manual left clicks for 30–60 seconds. Do not use an autoclicker, macro, scripted input, or repeated-input device feature.
-4. Stop with Enter and keep the CSV unchanged.
-5. Repeat at least three times under the same conditions.
-6. Change only one condition at a time in later comparisons.
+## Keyboard baseline protocol
+1. Save each trial to a distinct CSV filename (for example `keyboard_trial1.csv`, `keyboard_trial2.csv`, and `keyboard_trial3.csv`).
+2. Test Up Arrow using comfortable, repeatable manual presses for 30–60 seconds.
+3. Run separate trials for F and N spam, and W if useful for your 2-player setup. Do not combine different keys in one test unless the purpose is to test simultaneous input.
+4. Keep the raw CSV files unchanged. Record keyboard model, connection type, USB port, and any keyboard software/settings.
+5. Change only one condition at a time in later comparisons.
 
 ## Interpretation limits
-- QPC timestamps when this process handles a Raw Input message, not the exact electrical/mechanical switch transition.
+- QPC timestamps when this process handles a Raw Input message, not the exact electrical switch transition.
 - Windows scheduling and message-delivery delay can contribute to observed intervals.
-- A nominal 1000 Hz setting does not guarantee one report every 1.000 ms or establish click-to-host latency.
-- The device index distinguishes devices only within one run.
-- If multiple mice are connected, same-named buttons are pooled in the current summary; use only the test mouse for clean baseline runs.
-- This version does not timestamp Geometry Dash's own event handling or provide hardware-origin timestamps.
+- Hold duration is host-observed key-down to key-up time, not a direct measurement of switch travel or actuation.
+- This logger does not timestamp Geometry Dash's own event handling.
+- The device index distinguishes devices only within one run. Some keyboard firmware may present multiple physical keys through a shared device interface.
+- The tool observes keys while it is running; it does not inject, suppress, replay, filter, or modify input.
 
 ## Safety and privacy
-The utility only registers for Raw Input observation. It does not use input injection, suppress events, replay, filter, or modify timing. It does not write persistent device identifiers or serial numbers to CSV. Review raw traces before publishing.
+The utility only registers for Raw Input observation. It does not write persistent device identifiers or serial numbers to CSV. Review raw traces before publishing.
