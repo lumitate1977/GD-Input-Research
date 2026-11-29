@@ -5,6 +5,8 @@
 #include <windows.h>
 #include <winioctl.h>
 #include <setupapi.h>
+// Define the USB hub interface GUID here instead of importing an external symbol.
+#include <initguid.h>
 #include <usbiodef.h>
 #include <usb.h>
 #include <usbioctl.h>
@@ -18,7 +20,6 @@
 #include <algorithm>
 
 #pragma comment(lib, "setupapi.lib")
-#pragma comment(lib, "usbiodef.lib")
 
 std::wstring speedName(UCHAR speed) {
     switch (speed) {
