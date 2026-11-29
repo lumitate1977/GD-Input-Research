@@ -61,3 +61,14 @@ Chronological record of research and experiments.
 - Mouse composite device parent: root hub `USB\ROOT_HUB30\5&3335101&0&0` → PCI parent hardware ID `VEN_1022&DEV_43EE`. A wildcard query returned two DEV_43EE controller instances; exact instance mapping still needs verification.
 - This establishes different root-hub instances and different PCI hardware IDs for keyboard and mouse, but not yet the precise mouse host-controller instance, USB negotiated speed, endpoint polling interval, or actual USB jitter.
 - Next: inspect the keyboard in USBTreeView; record negotiated speed and interrupt endpoint descriptors including `bInterval`. Do not equate descriptor interval with measured packet timing.
+
+
+## 2026-11-28 — Automated USB inspection run and topology confirmation
+- User ran `GD_USB_Inspector.ps1` successfully and pasted the complete text report.
+- Confirmed keyboard composite device `VID_320F&PID_5000` is attached through root hub instance `USB\\ROOT_HUB30\\5&310F9C93&0&0` to exact AMD host-controller instance `PCI\\VEN_1022&DEV_149C&SUBSYS_7B861462&REV_00\\4&8F327EB&0&0341` (PCI parent port hardware ID `DEV_1484`).
+- Confirmed mouse composite device `VID_04D9&PID_FC38` is attached through root hub instance `USB\\ROOT_HUB30\\5&3335101&0&0` to exact AMD host-controller instance `PCI\\VEN_1022&DEV_43EE&SUBSYS_11421B21&REV_00\\4&2838272&0&000A` (PCI parent port hardware ID `DEV_1483`).
+- Both are reported under separate USB 3.0 root-hub instances and separate AMD host-controller instances. This is a Windows PnP topology observation; it does not prove separate physical silicon, independent internal resources, or a performance benefit.
+- The report successfully resolves the previously ambiguous DEV_43EE instance for the mouse.
+- The report does not expose negotiated USB speed, endpoint descriptors, transfer type, max packet size, or `bInterval`. It does not measure USB packet timing/jitter, physical switch timing, or game latency.
+- Multiple HID entries are interfaces/functions of each composite device, not additional physical devices.
+- Next: obtain the keyboard's USB configuration/interface/endpoint descriptors with USBTreeView or a dedicated descriptor-query utility; interpret `bInterval` as a configured service interval, not measured packet timing.
