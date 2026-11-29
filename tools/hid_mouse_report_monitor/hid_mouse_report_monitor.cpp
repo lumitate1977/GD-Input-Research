@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 #include <algorithm>
+#include <cmath>
 #pragma comment(lib, "setupapi.lib")
 #pragma comment(lib, "hid.lib")
 
@@ -122,7 +123,11 @@ int wmain() {
         if (!ok) {
             DWORD e = GetLastError();
             if (e != ERROR_IO_PENDING) { failed = true; failure = e; break; }
-            DWORD w = WaitForSingleObject(ev, 1000);
+            LARGE_INTEGER waitNow{}; QueryPerformanceCounter(&waitNow);
+            double secondsLeft = DURATION_SECONDS -
+                (waitNow.QuadPart - start.QuadPart) / static_cast<double>(freq.QuadPart);
+            DWORD waitMs = static_cast<DWORD>(std::max(1.0, std::ceil(secondsLeft * 1000.0)));
+            DWORD w = WaitForSingleObject(ev, waitMs);
             if (w != WAIT_OBJECT_0) {
                 CancelIoEx(h, &ov);
                 GetOverlappedResult(h, &ov, &got, TRUE);
