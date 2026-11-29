@@ -50,3 +50,14 @@ Chronological record of research and experiments.
 - Limitation: timestamps represent when the logger handles Raw Input messages, not physical switch-transition time or Geometry Dash event handling. The summary pools same-named buttons across devices, so use only the test mouse during baseline runs.
 - Status: source committed, but not yet compiled or executed on the user's Windows machine. No measurements or advantage claimed.
 - Next step: build on Windows, run at least three 30–60 second manual-click trials, and review the CSV/statistics.
+## 2026-11-28 — Keyboard Raw Input timing trials and USB topology mapping
+- User rebuilt and successfully ran the updated Raw Input keyboard monitor.
+- Saved local files: `keyboard_up_trial1.csv`, `keyboard_up_trial2.csv`, and `keyboard_up_fast.csv`. Raw CSVs remain local and were not uploaded.
+- Trial 1 contained mixed F, N, Up Arrow, and W activity, plus one incidental E/VK_69 event; not suitable as a clean Up Arrow baseline. Per-key medians: F 161.017 ms, N 167.954 ms, Up 169.918 ms, W 168.015 ms. Multi-second pauses inflated Up/W means.
+- Trial 2 was controlled normal Up Arrow tapping: 105 intervals, median 123.048 ms, p95 133.051 ms, standard deviation 7.75722 ms; 106 holds, median 48.9835 ms.
+- Fast trial was controlled faster Up Arrow tapping: 94 intervals, median 113.037 ms, p95 124.953 ms, standard deviation 7.75909 ms; 95 holds, median 54.9857 ms. Median interval was about 8.1% shorter than normal trial. These are host-observed Raw Input/QPC timings, not switch, USB packet, or game-event timings.
+- PowerShell identified keyboard VID/PID as `VID_320F&PID_5000`, main keyboard HID interface `MI_01&COL01`, and another keyboard-class interface `MI_00`. Mouse VID/PID is `VID_04D9&PID_FC38`. The third HID entry must not be called headphones without evidence.
+- Keyboard composite device parent chain: root hub `USB\ROOT_HUB30\5&310F9C93&0&0` → PCI parent `VEN_1022&DEV_149C`, identified by Windows as AMD USB 3.10 eXtensible Host Controller - 1.10 (Microsoft).
+- Mouse composite device parent: root hub `USB\ROOT_HUB30\5&3335101&0&0` → PCI parent hardware ID `VEN_1022&DEV_43EE`. A wildcard query returned two DEV_43EE controller instances; exact instance mapping still needs verification.
+- This establishes different root-hub instances and different PCI hardware IDs for keyboard and mouse, but not yet the precise mouse host-controller instance, USB negotiated speed, endpoint polling interval, or actual USB jitter.
+- Next: inspect the keyboard in USBTreeView; record negotiated speed and interrupt endpoint descriptors including `bInterval`. Do not equate descriptor interval with measured packet timing.
