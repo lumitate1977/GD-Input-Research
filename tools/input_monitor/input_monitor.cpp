@@ -178,13 +178,13 @@ int wmain(int argc, wchar_t* argv[]) {
         return 1;
     }
     HWND hwnd = CreateWindowExW(0, class_name, L"GD Input Research Monitor",
-        0, 0, 0, 0, 0, HWND_MESSAGE, nullptr, wc.hInstance, nullptr);
+        0, 0, 0, 0, 0, nullptr, nullptr, wc.hInstance, nullptr);
     if (!hwnd) {
         std::cerr << "CreateWindowExW failed: " << GetLastError() << "\n";
         return 1;
     }
 
-    RAWINPUTDEVICE rid{};
+    monitor_window = hwnd;\n\n    RAWINPUTDEVICE rid{};
     rid.usUsagePage = 0x01; // Generic Desktop Controls
     rid.usUsage = 0x02;     // Mouse
     rid.dwFlags = RIDEV_INPUTSINK;
