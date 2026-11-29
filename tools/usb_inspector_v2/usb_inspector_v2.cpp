@@ -18,6 +18,7 @@
 #include <algorithm>
 
 #pragma comment(lib, "setupapi.lib")
+#pragma comment(lib, "usbiodef.lib")
 
 std::wstring speedName(UCHAR speed) {
     switch (speed) {
