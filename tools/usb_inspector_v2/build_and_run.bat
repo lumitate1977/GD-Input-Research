@@ -6,7 +6,7 @@ if errorlevel 1 (
  pause
  exit /b 1
 )
-cl /nologo /std:c++17 /EHsc /W4 usb_inspector_v2.cpp setupapi.lib usbiodef.lib
+cl /nologo /std:c++17 /EHsc /W4 usb_inspector_v2.cpp setupapi.lib
 if errorlevel 1 (
  echo Build failed. Copy the compiler errors and send them here.
  pause
