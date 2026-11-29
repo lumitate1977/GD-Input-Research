@@ -265,3 +265,10 @@ Changes made:
 - Added `usbiodef.lib` to the source's MSVC pragma-link directives and to `build_and_run.bat`.
 - Commits: source `3779ec29acdaa7f326e9e60851f4c90f355f614c`; build script `434a7283ef0d2661db176af649d11c03a2d44412`.
 - Still awaiting a successful build and runtime report on the user's PC.
+
+
+## USB Inspector v2 GUID definition correction (2026-11-29)
+- User still encountered unresolved external `GUID_DEVINTERFACE_USB_HUB` after the prior library-link adjustment.
+- Revised `tools/usb_inspector_v2/usb_inspector_v2.cpp` to include `initguid.h` immediately before `usbiodef.h`, defining the USB hub interface GUID in this translation unit instead of relying on an external GUID import symbol.
+- Removed `usbiodef.lib` from the source pragma and batch link command; `setupapi.lib` remains.
+- This workaround is committed but not yet compiled on the user's Windows machine. Replace both local files with the latest GitHub versions before rebuilding.
