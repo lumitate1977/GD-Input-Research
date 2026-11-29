@@ -17,6 +17,16 @@ Chronological record of research and experiments.
 - No measurements were collected; no device-side timestamping or latency advantage is established.
 - Next step: confirm the underside model code or USB VID/PID, then begin a measurement-only Windows Raw Input/QPC logger.
 
+## 2026-11-28 — Mouse model confirmed
+- User confirmed the mouse as **Redragon M602A Griffin**.
+- Matched it to Redragon's official **M602A-RGB** product listing.
+- Official specifications list wired USB, up to 7200 DPI, RGB, 9 programmable buttons (including rapid-fire), and selectable polling rates of 125/250/500/1000 Hz.
+- User reports using 1000 Hz; this is the nominal setting, not an independently measured report interval.
+- Recorded the confirmed model family and technical caveats in PROJECT_CONTEXT.md. Internal controller, PCB, firmware, and switch part number remain unknown.
+- A published M602 Griffin review/database reference reports 23.1 ms click latency for its tested unit at 1000 Hz. This is not a measurement of the user's mouse and must not be generalized to it.
+- No measurements were collected; no device-side timestamping or latency advantage is established.
+- Next step: implement a measurement-only Windows Raw Input/QueryPerformanceCounter logger, then collect repeated manual-click timing distributions.
+
 ## Log template
 ### YYYY-MM-DD — Experiment name
 - **Goal:**
