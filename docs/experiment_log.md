@@ -128,3 +128,16 @@ Chronological record of research and experiments.
 - Critical limitation: timestamps mark when the user-mode process observes completed HID reads. They include Windows/HID stack delivery and scheduling, and are not USB bus packet timestamps, physical switch-transition timestamps, or Geometry Dash event timestamps.
 - Status: files committed to GitHub; user has not yet built or run this tool. No report timing results or performance advantage claimed.
 - Next: user downloads the new tool folder, builds from an x64 Native Tools Command Prompt, performs a 20-second normal movement/click capture, and shares the console output and CSV for review.
+
+
+## 2026-11-29 — Keyboard HID report timing monitor added
+- User clarified that Geometry Dash input is from the keyboard, not the mouse. The mouse-specific HID monitor is not relevant to the user's primary gameplay input; it remains in the repository but is not the next experiment to run.
+- Added tools/hid_keyboard_report_monitor/hid_keyboard_report_monitor.cpp, build_and_run.bat, and README.md.
+- The utility enumerates HID collections for VID:PID 320F:5000 and filters for Generic Desktop / Keyboard usage (Usage Page 0x01, Usage 0x06).
+- If multiple keyboard collections are exposed, the program lists their paths and asks the user to select one. The known Windows keyboard interface was MI_01/COL01; the selected collection should be checked against that interface rather than chosen blindly.
+- It uses shared read access and overlapped HID reads, timestamping observed completions with QueryPerformanceCounter for a 20-second capture. CSV output includes report index, QPC ticks, elapsed microseconds, inter-completion interval, and raw report bytes.
+- Initial capture protocol: tap Up Arrow, F, N, and W individually with short pauses. Do not press multiple keys simultaneously for this first identification run. Raw reports are recorded without assuming a boot/NKRO/vendor report layout.
+- The utility is observational only: no output/feature reports, device configuration changes, or synthetic inputs. It does not attempt exclusive access if shared read fails.
+- Critical limitation: timestamps mark when the user-mode process observes completed HID reads. They include Windows/HID stack delivery and scheduling, and are not USB bus packet timestamps, physical switch-transition timestamps, keyboard scan timestamps, or Geometry Dash event timestamps.
+- Status: files committed to GitHub; user has not yet built or run this keyboard tool. No report timing results or performance advantage claimed.
+- Next: user downloads the new tool folder, builds from an x64 Native Tools Command Prompt, runs a 20-second capture with Up Arrow/F/N/W tested separately, and shares the console output and CSV for review.
