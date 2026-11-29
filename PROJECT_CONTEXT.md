@@ -200,3 +200,33 @@ A read-only PowerShell helper has been added at `tools/usb_inspector/GD_USB_Insp
 Right-click the script and choose **Run with PowerShell**, or open PowerShell in the script's folder and run:
 `powershell -NoProfile -ExecutionPolicy Bypass -File .\GD_USB_Inspector.ps1`
 Then open the generated text report in `usb_inspector_output` and share it for interpretation.
+
+
+## Automated USB inspector run and confirmed topology (2026-11-28)
+The user successfully ran `tools/usb_inspector/GD_USB_Inspector.ps1` and pasted the generated report. This supersedes the earlier note that the script had not yet been run and resolves the earlier uncertainty about the mouse's exact controller instance.
+
+### Confirmed device mapping from the report
+- Keyboard composite device: `USB\\VID_320F&PID_5000\\6&249C7F1&0&2`, bus-reported description "RGB Keyboard".
+  - Keyboard HID interface: `HID\\VID_320F&PID_5000&MI_01&COL01`.
+  - Additional keyboard-class HID interface: `HID\\VID_320F&PID_5000&MI_00`. Both belong to the same composite VID/PID device; do not infer an unrelated headset.
+  - Parent root hub: `USB\\ROOT_HUB30\\5&310F9C93&0&0`.
+  - Exact parent host-controller instance: `PCI\\VEN_1022&DEV_149C&SUBSYS_7B861462&REV_00\\4&8F327EB&0&0341`, Windows name "AMD USB 3.10 eXtensible Host Controller - 1.10 (Microsoft)".
+  - Parent PCI Express Root Port hardware ID: `VEN_1022&DEV_1484`.
+- Mouse composite device: `USB\\VID_04D9&PID_FC38\\6&2D7ADCD3&0&14`, bus-reported description "USB Gaming Mouse".
+  - Mouse HID interface: `HID\\VID_04D9&PID_FC38&MI_00`.
+  - Parent root hub: `USB\\ROOT_HUB30\\5&3335101&0&0`.
+  - Exact parent host-controller instance: `PCI\\VEN_1022&DEV_43EE&SUBSYS_11421B21&REV_00\\4&2838272&0&000A`, Windows name "AMD USB 3.10 eXtensible Host Controller - 1.10 (Microsoft)".
+  - Parent PCI Express Root Port hardware ID: `VEN_1022&DEV_1483`.
+- Thus the keyboard and mouse are confirmed under different root-hub instances and different AMD host-controller instances. This is a topology observation only; it does not prove separate physical silicon, independent internal resources, reduced contention, or any latency advantage.
+- Both are shown below USB 3.0 root hubs, but this report does **not** report negotiated device bus speed. Do not infer that either device is operating at USB 3.x speed; USB 2.0 devices commonly enumerate through USB 3.x root hubs.
+- The report contains multiple HID interfaces per composite device. These are functions/interfaces of the same physical composite device, not separate physical peripherals.
+- Output files were generated locally under `usb_inspector_output`; the raw report/CSV were pasted or saved by the user and are not committed as raw personal machine inventory.
+
+### What remains unknown
+- Negotiated USB speed for either device.
+- Interrupt endpoint address, transfer type, maximum packet size, and descriptor `bInterval`.
+- Actual USB transaction/report timing and jitter under controlled load.
+- Physical switch transition, firmware scan/debounce timing, and end-to-end Geometry Dash input handling latency.
+
+### Next step
+Inspect the keyboard's descriptors with USBTreeView or implement a descriptor-reading utility that can query the relevant USB configuration/interface/endpoint descriptors. Record `bInterval` as a descriptor setting only; it is not a measurement of actual packet arrival timing or latency.
