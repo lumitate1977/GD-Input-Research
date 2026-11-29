@@ -107,7 +107,7 @@ A product database citing the RTINGS test reports 23.1 ms click latency for its 
 - M602 Griffin specification/measurement cross-reference: https://arkivo.dev/mice/redragon-m602-griffin
 
 ## Status (2026-11-28)
-Planning and literature review only. No hardware prototype, measurement tool, demonstrated latency improvement, or Pointercrate approval exists yet.
+An initial Windows Raw Input/QPC measurement utility is implemented in `tools/input_monitor/` but has not yet been built or tested on the user's machine. No hardware-origin timestamping, demonstrated latency improvement, or Pointercrate approval exists yet.
 
 
 ## Measurement tool implemented (2026-11-28)
