@@ -272,3 +272,13 @@ Changes made:
 - Revised `tools/usb_inspector_v2/usb_inspector_v2.cpp` to include `initguid.h` immediately before `usbiodef.h`, defining the USB hub interface GUID in this translation unit instead of relying on an external GUID import symbol.
 - Removed `usbiodef.lib` from the source pragma and batch link command; `setupapi.lib` remains.
 - This workaround is committed but not yet compiled on the user's Windows machine. Replace both local files with the latest GitHub versions before rebuilding.
+
+
+## USB Inspector v2 speed-enum correction (2026-11-29)
+- The user's first successful runtime report showed both devices as Low Speed (1.5 Mbps), but the keyboard configuration included 64-byte interrupt endpoints. That combination is invalid for a standard low-speed interrupt endpoint (low-speed interrupt max packet size is 8 bytes).
+- Inspection of the committed source found an off-by-one bug: it labeled Windows USB connection speed values as 1=Low, 2=Full, 3=High, 4=SuperSpeed. The Windows SDK `USB_DEVICE_SPEED` values are zero-based: 0=Low, 1=Full, 2=High, 3=SuperSpeed, 4=SuperSpeedPlus.
+- Corrected `speedName()` and added the raw numeric speed value to each port's report in commit `b826af3cc0c37a1cdd6bd893e097c46e64799609`.
+- The user's prior raw speed value was not printed, so do not claim final negotiated speeds from that first report. Given the source mapping, its displayed Low Speed corresponds to raw value 1 and therefore likely means Full Speed (12 Mbps), but confirm with a fresh run.
+- The mouse endpoints have maxPacket=8 and the keyboard endpoints maxPacket=64; these are consistent with Full-Speed interrupt endpoints. The new report should show the raw speed to make interpretation auditable.
+- For Full-Speed interrupt endpoints, bInterval is expressed in 1 ms frames; values 1, 2, and 4 indicate nominal descriptor service intervals of 1, 2, and 4 ms. This is not measured actual packet cadence, jitter, or switch-to-host latency.
+- Build/runtime validation of this correction is pending. User must replace the source and rebuild before relying on the corrected labels.
