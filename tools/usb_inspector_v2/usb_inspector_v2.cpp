@@ -21,12 +21,16 @@
 
 #pragma comment(lib, "setupapi.lib")
 
+// USB_DEVICE_SPEED values are zero-based in the Windows SDK:
+ // UsbLowSpeed=0, UsbFullSpeed=1, UsbHighSpeed=2,
+ // UsbSuperSpeed=3, UsbSuperSpeedPlus=4.
 std::wstring speedName(UCHAR speed) {
     switch (speed) {
-    case 1: return L"Low (1.5 Mbps)";
-    case 2: return L"Full (12 Mbps)";
-    case 3: return L"High (480 Mbps)";
-    case 4: return L"SuperSpeed (5 Gbps)";
+    case 0: return L"Low (1.5 Mbps)";
+    case 1: return L"Full (12 Mbps)";
+    case 2: return L"High (480 Mbps)";
+    case 3: return L"SuperSpeed (5 Gbps)";
+    case 4: return L"SuperSpeedPlus";
     default: return L"Unknown";
     }
 }
@@ -257,6 +261,7 @@ int wmain() {
             report << L"\nPORT " << port << L" CONNECTED"
                    << (keyboard ? L" [RESEARCH KEYBOARD]" : mouse ? L" [RESEARCH MOUSE]" : L"")
                    << L"\n  Speed: " << speedName(connection->Speed)
+                   << L" (raw=" << static_cast<unsigned>(connection->Speed) << L")"
                    << L"\n  Address: " << static_cast<unsigned>(connection->DeviceAddress)
                    << L"\n  VID:PID: " << hx(device.idVendor, 4) << L":" << hx(device.idProduct, 4)
                    << L"\n  bcdUSB: " << hx(device.bcdUSB, 4)
