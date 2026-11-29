@@ -320,3 +320,18 @@ A read-only Windows HID report monitor has been added at tools/hid_mouse_report_
 - USB Inspector v2's mouse descriptor has interface 0 marked HID Boot Mouse (class 0x03, subclass 0x01, protocol 0x02) with interrupt IN endpoint 0x81 and bInterval=1. Interface 1 is the boot keyboard interface (protocol 0x01), and interface 2 is another HID interface. The HID usage-based enumeration targets the mouse collection without hardcoding an endpoint address.
 - The tool has been committed but has not yet been built or run on the user's PC. No timing results or performance improvement are claimed.
 - Next: user downloads the new folder, builds in an x64 Native Tools Command Prompt, runs one 20-second capture while moving/clicking normally, and shares the console summary plus CSV. Review report format and whether multiple mouse collections are found before treating the data as a baseline.
+
+
+## Keyboard HID report timing monitor added (2026-11-29)
+The user clarified that Geometry Dash gameplay input is from the keyboard, not the mouse. The mouse-specific HID monitor is therefore not the relevant experiment for the user's primary gameplay input; retain it in the repository but do not ask the user to run it for GD keyboard measurements.
+
+A keyboard-specific read-only monitor has been added at tools/hid_keyboard_report_monitor/.
+- Source: hid_keyboard_report_monitor.cpp; build helper: build_and_run.bat; instructions: README.md.
+- Targets the user's keyboard VID:PID 320F:5000 and enumerates HID collections with Generic Desktop / Keyboard usage (Usage Page 0x01, Usage 0x06).
+- If multiple keyboard collections are found, it prints their device paths and asks the user to choose one. The known Windows keyboard interface was MI_01/COL01; choose the matching main keyboard collection if shown, rather than guessing.
+- Opens the selected collection for shared read with overlapped ReadFile and QueryPerformanceCounter timestamps. Captures for 20 seconds and writes hid_keyboard_reports.csv with report bytes, QPC ticks, elapsed microseconds, and intervals between completed reads.
+- The first capture should tap Up Arrow, F, N, and W individually with short pauses. Raw reports are recorded without assuming a report layout; decode key fields only after examining the actual data and descriptor.
+- Sends no output reports, feature reports, configuration changes, or synthetic input. If shared read fails, it exits rather than attempting exclusive access.
+- This measures when this user-mode process observes completed HID reads. It includes Windows/HID stack delivery and thread scheduling; it is not a USB bus timestamp, physical switch timestamp, keyboard scan timestamp, or Geometry Dash event timestamp.
+- The tool has been committed but has not yet been built or run on the user's PC. No keyboard report timing results or performance improvement are claimed.
+- Next: user downloads the new folder, builds in an x64 Native Tools Command Prompt, runs a 20-second capture with the four keys tested separately, and shares the console output plus CSV. If multiple keyboard collections are listed, confirm the selected device path before interpreting the capture.
